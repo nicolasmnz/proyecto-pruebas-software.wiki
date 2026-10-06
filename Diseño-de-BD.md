@@ -421,25 +421,6 @@ Permite mantener trazabilidad sobre modificaciones y movimientos realizados en e
 
 ---
 
-### `refresh_tokens`
-
-Se definió además una tabla opcional para soportar autenticación basada en JWT con Refresh Tokens.
-
-Principales campos:
-
-```text
-id
-user_id
-token_hash
-expires_at
-revoked_at
-created_at
-```
-
-En caso de utilizarla, se almacenará únicamente el hash del token y no el token original.
-
----
-
 ## Relaciones principales
 
 El modelo posee las siguientes relaciones:

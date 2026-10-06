@@ -292,3 +292,12 @@ PostgreSQL
 ```
 
 La respuesta recorre el camino inverso hasta llegar nuevamente al cliente.
+---
+
+## Test ejecutados
+
+Para confirmar el correcto funcionamiento del backend se diseñaron distints casos de pruebas, para ejecutarlos es necesario tener los contenedores corriendo, la baase de datos correctamente configurada y ejecutar el siguiente comando:
+
+```
+docker compose exec api npm test 
+```

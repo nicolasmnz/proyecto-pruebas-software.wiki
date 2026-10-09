@@ -61,6 +61,11 @@ En particular, fue necesario adaptarse a la utilización de ramas por funcionali
 
 Estas dificultades representaron un proceso de adaptación a las herramientas y metodologías utilizadas, permitiendo identificar oportunidades de mejora para las siguientes entregas.
 
+### 1.5. Problemas al hacer pruebas en la presentación
+Al momento de realizarlas las pruebas en vivo se encontró con defectos para realizar las pruebas.
+
+Se actualizo el script
+
 ---
 
 ## 2. Pendientes y mejoras futuras
@@ -79,3 +84,5 @@ Al finalizar la primera entrega, el sistema cuenta con una base funcional para l
 *Las prioridades indicadas son una propuesta de planificación y deberán ser validadas por el equipo en su minuto*
 
 ---
+
+

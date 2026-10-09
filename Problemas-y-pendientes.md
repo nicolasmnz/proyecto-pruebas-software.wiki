@@ -71,8 +71,6 @@ Al finalizar la primera entrega, el sistema cuenta con una base funcional para l
 |---|---|---|
 | Integración completa de autenticación | Vincular el frontend con el mecanismo de autenticación del backend y reemplazar la identificación temporal de usuarios. | Alta |
 | Gestión de roles y permisos | Implementar los controles de acceso y las operaciones permitidas para los distintos roles de usuario. | Alta |
-| Gestión de incidencias | Desarrollar las funcionalidades necesarias para crear, consultar, modificar y administrar elementos de trabajo. | Alta |
-| Tablero Kanban | Implementar la visualización y gestión de tareas mediante columnas y estados. | Alta |
 | Gestión de sprints | Incorporar funcionalidades de planificación y seguimiento de sprints. | Media |
 | Ampliación de pruebas | Incorporar nuevos casos de prueba para las funcionalidades futuras y fortalecer la cobertura de casos excepcionales. | Media |
 | Mejora del flujo colaborativo | Consolidar los procedimientos de asignación, revisión y seguimiento de tareas mediante Jira y GitHub. | Media |

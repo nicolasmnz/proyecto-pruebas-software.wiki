@@ -246,17 +246,18 @@ La estrategia de pruebas fue diseñada porque permite:
 El objetivo es mantener una estrategia progresiva, incorporando nuevas pruebas a medida que aumente la complejidad de Mira.
 
 ## Estructura en el repositorio
+
 ```
 .
-  ├── apps/
-  │   ├── api/
-  │   │   └── tests/
-  │   │       ├── integration/   (4 pruebas)
-  │   │       └── unit/          (3 pruebas)
-  │   └── web/
-  │       └── src/
-  │           ├── layout/        (1 prueba)
-  │           └── pages/         (3 pruebas)
-  └── tests/
+├── apps/
+│   ├── api/
+│   │   └── tests/
+│   │       ├── integration/   (4 pruebas)
+│   │       └── unit/          (3 pruebas)
+│   └── web/
+│       └── src/
+│           ├── layout/        (1 prueba)
+│           └── pages/         (3 pruebas)
+└── tests/
       └── e2e/                   (4 pruebas)
 ```

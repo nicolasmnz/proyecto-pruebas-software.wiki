@@ -15,14 +15,10 @@ Se presentan capturas de pantalla que permiten verificar el funcionamiento de la
 | Funcionalidad | Evidencia | Descripción |
 |---|---|---|
 | Listado de proyectos | [Captura del listado](https://github.com/user-attachments/assets/c50ff202-7e14-43ce-b89c-6d894c6512bf) | Visualización de los proyectos registrados en el sistema. |
-| Creación de proyectos | [Captura del formulario](
-https://github.com/user-attachments/assets/0114236f-4073-4c2c-bdb8-37ff9b368cee
-) | Formulario que permite crear un proyecto. |
-| Detalle del proyecto | [Captura del detalle](
-https://github.com/user-attachments/assets/9a0b90a8-d41e-4491-b9e5-5535f26400ff
-) | Visualización de la información de un proyecto seleccionado. |
+| Creación de proyectos | [Captura del formulario](https://github.com/user-attachments/assets/0114236f-4073-4c2c-bdb8-37ff9b368cee) | Formulario que permite crear un proyecto. |
+| Detalle del proyecto | [Captura del detalle](https://github.com/user-attachments/assets/9a0b90a8-d41e-4491-b9e5-5535f26400ff) | Visualización de la información de un proyecto seleccionado. |
 | Edición de proyectos | [Captura de edición](https://github.com/user-attachments/assets/0afacc60-1cac-460e-87d4-5f7c77c260ef) | Modificación de los datos de un proyecto existente. |
-| Archivado y restauración | [Captura de archivados](<https://github.com/user-attachments/assets/37a888da-784b-4ca5-8147-52cd0fb55d81) | Consulta y recuperación de proyectos archivados. |
+| Archivado y restauración | [Captura de archivados](https://github.com/user-attachments/assets/37a888da-784b-4ca5-8147-52cd0fb55d81) | Consulta y recuperación de proyectos archivados. |
 
 ### Flujo de creación de proyectos
 

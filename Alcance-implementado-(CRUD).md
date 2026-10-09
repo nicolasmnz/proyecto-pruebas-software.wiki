@@ -1,4 +1,4 @@
-# Alcance implementado (CRUD)
+
 
 ## Descripción general
 

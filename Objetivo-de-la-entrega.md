@@ -1,4 +1,4 @@
-# Objetivo de la Entrega 1
+
 
 ## Objetivo general
 

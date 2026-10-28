@@ -13,5 +13,8 @@
 - [[Problemas y pendientes]]
 - [[Supuestos y dependencias]]
 
+# Entrega 2
+- [2 nuevas funcionalidades](https://github.com/nicolasmnz/proyecto-pruebas-software#instalaci%C3%B3n-y-ejecuci%C3%B3n)
+
 
 

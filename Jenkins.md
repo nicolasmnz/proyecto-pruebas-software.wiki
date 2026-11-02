@@ -1,6 +1,6 @@
 # Definición
 
-# Pruebas integradas
+# Pruebas incluidas en Jenkins
 
 # Evidencia
 

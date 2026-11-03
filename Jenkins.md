@@ -7,10 +7,21 @@ Se dispone de dos jobs:
 - **`mira-ci`**: obtiene el código desde el repositorio configurado en Jenkins.
 - **`mira-ci-local`**: valida una copia del código local, incluidos cambios sin commit. 
 
-Se inicia con:
+Requisitos del host: Docker con contenedores Linux y Docker Compose v2, Bash, OpenSSL y acceso de red a Docker Hub, npm, GitHub y al sitio de plugins de Jenkins. En Windows, ejecutar desde **WSL** con la integración de DockerDesktop habilitada. La verificación local también usa Git y Python 3.
 
 ```bash
-make jenkins-verify
+bash scripts/jenkins.sh up
+# Equivalente: make jenkins-up
+```
+
+La primera construcción descarga Jenkins, plugins y Chromium, por lo que puede
+tardar varios minutos. El comando genera una contraseña aleatoria en
+`.jenkins/secrets/admin_password`, una ruta ignorada por Git y Docker, sin
+imprimirla en los logs. Abrir <http://localhost:8080>, iniciar sesión como
+`admin` y consultar la contraseña **localmente**:
+
+```bash
+cat .jenkins/secrets/admin_password
 ```
 
 El comando actualiza la copia local, valida el Jenkinsfile y lanza el build. **Build Now** en `mira-ci-local` reutiliza la última copia generada.

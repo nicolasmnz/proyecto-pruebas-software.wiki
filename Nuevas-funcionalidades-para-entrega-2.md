@@ -2,106 +2,104 @@
 
 ## Cambios realizados
 
-Para la segunda entrega se incorporaron dos nuevas funcionalidades al sistema:
+La implementación actual incluye gestión de **Sprints** y **Épicas** tanto en el backend como en la interfaz web, con pruebas unitarias, de componentes, de integración y E2E.
 
-- Gestión de **Sprints**.
-- Gestión de **Épicas**.
+Este documento corresponde al estado revisado de la rama `PPDS-10-definir-estrategia-de-pruebas`, commit `7284edd`.
 
-Ambas funcionalidades se integraron manteniendo la arquitectura utilizada actualmente en el backend:
+El backend mantiene la arquitectura:
 
 ```text
 Route → Controller → Repository → PostgreSQL
 ```
 
-La implementación reutiliza el modelo de datos definido previamente, evitando crear estructuras redundantes.
-
----
+Se reutilizan las tablas `sprints` y `work_items`, manteniendo la separación entre validaciones HTTP y acceso a datos.
 
 ## Gestión de Sprints
 
-La funcionalidad de Sprints utiliza la tabla `sprints` existente en PostgreSQL.
+La funcionalidad utiliza la tabla `sprints` y permite:
 
-Se incorporaron operaciones para:
+- Crear y listar sprints de un proyecto.
+- Consultar un sprint por identificador.
+- Editar nombre, objetivo, estado y fechas.
+- Eliminar un sprint.
+- Asignar elementos de trabajo a un sprint.
+- Devolver elementos al backlog.
 
-- Crear Sprints.
-- Listar Sprints de un proyecto.
-- Consultar el detalle de un Sprint.
-- Modificar un Sprint.
-- Eliminar un Sprint.
-- Asignar Work Items a un Sprint.
-- Devolver Work Items al Backlog.
+Los estados disponibles son:
 
-Los estados disponibles para un Sprint son:
+| Estado | Significado |
+|---|---|
+| `PLANNED` | Planificado; estado inicial. |
+| `ACTIVE` | Activo. |
+| `COMPLETED` | Completado. |
+| `CANCELLED` | Cancelado. |
 
-- `PLANNED`
-- `ACTIVE`
-- `COMPLETED`
-- `CANCELLED`
-
-La relación entre un Work Item y un Sprint se realiza mediante el campo `sprint_id`.
+La relación utiliza `work_items.sprint_id`:
 
 ```text
-Work Item
-    |
-    |-- sprint_id = UUID -> pertenece a un Sprint
-    |
-    `-- sprint_id = NULL -> pertenece al Backlog
+sprint_id = UUID → elemento asignado a un sprint
+sprint_id = NULL → elemento en el backlog
 ```
 
-Antes de realizar una asignación, se valida que el Sprint exista y pertenezca al mismo proyecto que el Work Item.
+### Validaciones y comportamiento
 
-También se incorporó una validación de fechas para impedir que la fecha de término del Sprint sea anterior a su fecha de inicio.
+- El nombre es obligatorio, se recortan sus espacios exteriores y admite hasta 100 caracteres.
+- Las fechas son opcionales y deben ser fechas válidas con formato `AAAA-MM-DD`.
+- La fecha de término no puede ser anterior a la de inicio.
+- El sprint asignado debe existir y pertenecer al mismo proyecto.
+- No se permite asignar una épica a un sprint.
+- Al eliminar un sprint, PostgreSQL establece `sprint_id = NULL` en sus elementos mediante `ON DELETE SET NULL`.
 
----
+### Interfaz web
+
+La página `/projects/:projectId/sprints` permite:
+
+- Crear, editar y eliminar sprints mediante formularios y confirmaciones.
+- Consultar objetivo, fechas, estado, cantidad de tareas y puntos.
+- Mover tareas entre backlog y sprints.
+- Seleccionar como destino el backlog y los sprints planificados o activos.
+- Ver primero el sprint activo y al final los completados y cancelados.
+- Recibir una advertencia cuando hay varios sprints activos, sin bloquear la operación.
+- Consultar sprints en modo de solo lectura cuando el proyecto está archivado.
 
 ## Gestión de Épicas
 
-Las Épicas no utilizan una tabla independiente.
-
-En su lugar, se reutiliza la tabla `work_items`, donde una Épica corresponde a:
+Las épicas se almacenan en `work_items` con:
 
 ```text
 type = 'EPIC'
 ```
 
-Por lo tanto, la estructura general de elementos de trabajo continúa siendo:
+Los tipos de elementos de trabajo continúan siendo:
 
 ```text
 work_items
-|-- EPIC
-|-- STORY
-|-- TASK
-`-- BUG
+├── EPIC
+├── STORY
+├── TASK
+└── BUG
 ```
 
-Se incorporaron operaciones para:
+La funcionalidad permite:
 
-- Crear Épicas.
-- Listar Épicas.
-- Consultar el detalle de una Épica.
-- Editar Épicas.
-- Archivar Épicas.
-- Asociar Work Items a una Épica.
-- Quitar Work Items de una Épica.
+- Crear y listar épicas no archivadas.
+- Consultar una épica no archivada por identificador.
+- Editar sus datos y estado.
+- Archivar épicas.
+- Asociar y desvincular elementos de trabajo.
 
-La asociación con una Épica utiliza el campo `parent_id`.
+Los estados son `TODO`, `IN_PROGRESS` y `DONE`. Las nuevas épicas comienzan en `TODO`.
 
-```text
-Épica
-  |
-  |-- Historia
-  |-- Tarea
-  `-- Bug
-```
+### Validaciones y asociaciones
 
-Antes de crear una asociación se valida que:
+La asociación directa utiliza `parent_id` y comprueba que:
 
-- La Épica exista.
-- La Épica pertenezca al mismo proyecto.
-- El elemento padre corresponda a un Work Item de tipo `EPIC`.
-- El Work Item a asociar no sea una Épica.
+- La épica exista, no esté archivada y pertenezca al mismo proyecto.
+- El padre seleccionado sea de tipo `EPIC`.
+- El elemento asociado pertenezca al proyecto y no sea otra épica.
+- `epicId` sea un UUID válido o `null`.
 
-También es posible eliminar la asociación enviando:
+Para quitar una asociación:
 
 ```json
 {
@@ -109,7 +107,19 @@ También es posible eliminar la asociación enviando:
 }
 ```
 
----
+También se validan la prioridad, el título de hasta 200 caracteres, la estimación entera no negativa, la fecha límite y el identificador del creador.
+
+### Archivo e interfaz web
+
+- Archivar una épica establece `is_archived = TRUE`; no elimina físicamente el registro.
+- La épica archivada desaparece del listado y su consulta individual devuelve `404`.
+- Sus tareas conservan la referencia, pero no se admiten nuevas asociaciones a esa épica.
+- La página `/projects/:projectId/epics` permite crear, editar y archivar épicas.
+- Se muestra el avance y se permite abrir el tablero filtrado por épica.
+- El detalle del proyecto muestra un resumen de épicas.
+- Las tareas vinculadas a una historia heredan visualmente su épica; la interfaz evita sustituir ese vínculo desde la ficha.
+- El cálculo de avance considera hijos directos para evitar duplicar puntos de historias y subtareas.
+- En proyectos archivados, la interfaz es de solo lectura.
 
 # Endpoints incorporados
 
@@ -117,202 +127,202 @@ También es posible eliminar la asociación enviando:
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/api/projects/:id/sprints` | Lista los Sprints de un proyecto |
-| `GET` | `/api/projects/:id/sprints/:sprintId` | Obtiene el detalle de un Sprint |
-| `POST` | `/api/projects/:id/sprints` | Crea un Sprint |
-| `PUT` | `/api/projects/:id/sprints/:sprintId` | Modifica un Sprint |
-| `DELETE` | `/api/projects/:id/sprints/:sprintId` | Elimina un Sprint |
-| `PATCH` | `/api/projects/:id/work-items/:itemId/sprint` | Asigna un Work Item a un Sprint o lo devuelve al Backlog |
+| `GET` | `/api/projects/:id/sprints` | Lista los sprints del proyecto. |
+| `GET` | `/api/projects/:id/sprints/:sprintId` | Obtiene un sprint por ID. |
+| `POST` | `/api/projects/:id/sprints` | Crea un sprint. |
+| `PUT` | `/api/projects/:id/sprints/:sprintId` | Actualiza datos y estado. |
+| `DELETE` | `/api/projects/:id/sprints/:sprintId` | Elimina el sprint. |
+| `PATCH` | `/api/projects/:id/work-items/:itemId/sprint` | Asigna un sprint o devuelve al backlog mediante `sprintId: null`. |
 
 ## Épicas
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/api/projects/:id/epics` | Lista las Épicas de un proyecto |
-| `GET` | `/api/projects/:id/epics/:epicId` | Obtiene el detalle de una Épica |
-| `POST` | `/api/projects/:id/epics` | Crea una Épica |
-| `PUT` | `/api/projects/:id/epics/:epicId` | Edita una Épica |
-| `DELETE` | `/api/projects/:id/epics/:epicId` | Archiva una Épica |
-| `PATCH` | `/api/projects/:id/work-items/:itemId/epic` | Asocia o quita un Work Item de una Épica |
-
----
+| `GET` | `/api/projects/:id/epics` | Lista las épicas no archivadas. |
+| `GET` | `/api/projects/:id/epics/:epicId` | Obtiene una épica no archivada. |
+| `POST` | `/api/projects/:id/epics` | Crea una épica. |
+| `PUT` | `/api/projects/:id/epics/:epicId` | Actualiza datos y estado. |
+| `DELETE` | `/api/projects/:id/epics/:epicId` | Archiva la épica. |
+| `PATCH` | `/api/projects/:id/work-items/:itemId/epic` | Asocia o desvincula una épica mediante `epicId: null`. |
 
 # Estrategia de pruebas
 
-Para las nuevas funcionalidades se implementaron pruebas en dos niveles:
+La implementación dispone de cuatro niveles:
 
-1. Pruebas unitarias.
-2. Pruebas de integración.
+| Nivel | Herramientas | Alcance |
+|---|---|---|
+| Unitarias API | Jest | Controllers aislados con repositories simulados. |
+| Componentes y utilidades web | Vitest y Testing Library | Formularios, estados, errores e interacción con API simulada. |
+| Integración API | Jest, Supertest y PostgreSQL | Rutas, controllers, repositories y persistencia real. |
+| E2E | Playwright con Chromium | Recorridos completos en navegador. |
 
----
+La presencia de estos casos describe la cobertura implementada; no acredita por sí sola una ejecución aprobada.
 
 ## Pruebas unitarias
 
-Las pruebas unitarias utilizan **Jest** y validan los controllers de manera aislada.
-
-Los repositories reales son reemplazados por mocks, evitando conexiones con PostgreSQL.
-
-El flujo evaluado es:
+Los repositories se reemplazan mediante `jest.mock()` y `jest.MockedFunction`, evitando conexiones con PostgreSQL.
 
 ```text
-Request simulado
-      |
-      v
-Controller
-      |
-      v
-Repository mockeado
-      |
-      v
-Response simulada
+Request simulada → Controller → Repository simulado → Response simulada
 ```
 
-Estas pruebas permiten comprobar principalmente:
+### Sprint Controller
 
-- Validaciones.
-- Códigos HTTP.
-- Comportamiento del controller.
-- Llamadas realizadas al repository.
-- Manejo de datos incorrectos.
-- Manejo de recursos inexistentes.
+Archivo: `apps/api/tests/unit/sprint.controller.test.ts`.
 
-Para los mocks se utiliza `jest.mock()` junto con `jest.MockedFunction`, manteniendo compatibilidad con TypeScript y con la configuración actual de Jest.
+| Caso | Resultado esperado |
+|---|---|
+| Crear un sprint válido | `201 Created` y llamada al repository. |
+| Crear sin nombre | `400 Bad Request`, sin creación. |
+| Fecha final anterior al inicio | `400 Bad Request`. |
+| Asignar un elemento a un sprint del proyecto | `200 OK`. |
+| Asignar un sprint no encontrado dentro del proyecto | `400 Bad Request`. |
+| Enviar un `sprintId` con formato inválido | `400 Bad Request`, sin consultar ni actualizar el repository. |
 
----
+### Epic Controller
 
-# Cobertura de pruebas unitarias
+Archivo: `apps/api/tests/unit/epic.controller.test.ts`.
 
-## Sprint Controller
-
-| Test | Qué aborda | Resultado esperado |
-|---|---|---|
-| Crear un Sprint válido | Verifica que un Sprint con datos correctos sea enviado al repository | `201 Created` |
-| Rechazar Sprint sin nombre | Valida que el nombre sea obligatorio | `400 Bad Request` |
-| Rechazar fecha final anterior al inicio | Verifica consistencia de fechas | `400 Bad Request` |
-| Asignar Work Item a Sprint del mismo proyecto | Verifica la asociación correcta entre Work Item y Sprint | `200 OK` |
-| Rechazar Sprint perteneciente a otro proyecto | Impide asociaciones entre proyectos diferentes | `400 Bad Request` |
-
-## Epic Controller
-
-| Test | Qué aborda | Resultado esperado |
-|---|---|---|
-| Asignar correctamente un Work Item a una Épica | Verifica la asociación mediante `parent_id` | `200 OK` |
-| Rechazar Épica que no pertenece al proyecto | Evita asociaciones entre proyectos distintos | `400 Bad Request` |
-| Quitar un Work Item de una Épica | Verifica que `epicId = null` elimine la asociación | `200 OK` |
-| Work Item inexistente | Verifica el manejo de un recurso inexistente | `404 Not Found` |
-
----
+| Caso | Resultado esperado |
+|---|---|
+| Asociar un elemento a una épica | `200 OK` y llamada al repository. |
+| Asociar una épica no encontrada dentro del proyecto | `400 Bad Request`. |
+| Quitar la asociación con `epicId: null` | `200 OK`. |
+| Asociar un elemento inexistente | `404 Not Found`. |
+| Enviar un `epicId` con formato inválido | `400 Bad Request`, sin consultar ni actualizar el repository. |
 
 # Pruebas de integración
 
-Las pruebas de integración utilizan:
+Estas pruebas ejecutan el flujo real:
 
 ```text
-Jest + Supertest + PostgreSQL de pruebas
+Supertest → Express → Route → Controller → Repository → PostgreSQL
 ```
 
-En este nivel se ejecuta el flujo real de la aplicación:
-
-```text
-Supertest
-   |
-   v
-Express
-   |
-   v
-Route
-   |
-   v
-Controller
-   |
-   v
-Repository
-   |
-   v
-PostgreSQL de pruebas
-```
-
-A diferencia de las pruebas unitarias, aquí no se utilizan mocks del repository.
-
-Esto permite verificar que funcionen correctamente en conjunto:
-
-- Las rutas.
-- Los controllers.
-- Los repositories.
-- Las consultas SQL.
-- Las relaciones entre entidades.
-- Las restricciones de PostgreSQL.
-
-La base de integración se encuentra aislada de la base de desarrollo.
-
-Antes de las pruebas se preparan datos conocidos, reduciendo la dependencia del estado previo de la base de datos.
-
----
-
-# Cobertura de pruebas de integración
+No se sustituyen los repositories por mocks. Se utiliza una base de pruebas separada de desarrollo y se preparan datos para los casos.
 
 ## Sprints
 
-| Test | Qué aborda | Componentes involucrados |
-|---|---|---|
-| Crear un Sprint | Verifica el `POST`, la inserción SQL y la respuesta de la API | Express + Controller + Repository + PostgreSQL |
-| Rechazar fechas inválidas | Comprueba que no se persistan fechas inconsistentes | Controller + API |
-| Listar Sprints | Verifica la recuperación de Sprints almacenados | API + Repository + PostgreSQL |
-| Asignar tarea a Sprint | Comprueba la actualización real de `work_items.sprint_id` | API + Repository + PostgreSQL |
-| Devolver tarea al Backlog | Comprueba que `sprint_id` pueda volver a `NULL` | API + Repository + PostgreSQL |
+Archivo: `apps/api/tests/integration/sprint.integration.test.ts`.
+
+| Cobertura | Comprobación |
+|---|---|
+| Creación | Inserción y respuesta del endpoint `POST`. |
+| Listado | Recuperación de los sprints del proyecto. |
+| Asignación | Actualización de `work_items.sprint_id`. |
+| Backlog | Restablecimiento de `sprint_id` a `NULL`. |
+| Fechas | Rechazo de fechas inválidas o inconsistentes y devolución en formato `AAAA-MM-DD`. |
+| Nombre | Rechazo de nombres que superan el límite. |
+| Identificadores | Manejo de IDs de ruta inválidos y rechazo de `sprintId` inválido. |
+| Proyecto inexistente | Respuesta `404` al crear. |
+| Tipo de elemento | Rechazo de asignación de una épica a un sprint. |
+| Consulta, edición y eliminación | El caso de formato de fechas también realiza `GET` por ID, `PUT` y `DELETE`. |
 
 ## Épicas
 
-| Test | Qué aborda | Componentes involucrados |
-|---|---|---|
-| Crear una Épica | Verifica la creación de un Work Item con `type = 'EPIC'` | API + Repository + PostgreSQL |
-| Listar solamente Épicas | Comprueba que se filtren correctamente los Work Items por tipo | Repository + PostgreSQL |
-| Asignar tarea a Épica | Comprueba la actualización real de `parent_id` | API + Repository + PostgreSQL |
-| Quitar tarea de una Épica | Verifica la actualización de `parent_id` a `NULL` | API + Repository + PostgreSQL |
-| Rechazar Épica inexistente | Verifica que no se genere una asociación inválida | Controller + Repository + PostgreSQL |
+Archivo: `apps/api/tests/integration/epic.integration.test.ts`.
 
----
+| Cobertura | Comprobación |
+|---|---|
+| Creación | Inserción de un elemento de tipo `EPIC`. |
+| Listado | Filtrado de elementos por tipo. |
+| Consulta individual | Recuperación por ID y `404` para recursos inexistentes o archivados. |
+| Edición | Actualización mediante `PUT`. |
+| Archivo | Cambio de estado de archivo y exclusión del listado. |
+| Asociación y desvinculación | Actualización de `parent_id` a una épica o a `NULL`. |
+| Épica inexistente o archivada | Rechazo de nuevas asociaciones. |
+| Identificadores | Manejo de IDs de ruta y asociaciones inválidas. |
+| Datos de entrada | Validación de estimaciones, fechas y creador. |
+| Proyecto o creador inexistente | Manejo de referencias inexistentes. |
+| Fechas de respuesta | Conservación del formato `AAAA-MM-DD`. |
+
+# Pruebas de componentes web
+
+## Sprints
+
+Archivo: `apps/web/src/pages/SprintsPage.test.tsx`.
+
+Se comprueban:
+
+- Carga, listado, orden y estados vacíos.
+- Presentación de fechas, objetivo, tareas y puntos.
+- Creación y edición, incluidas validaciones de nombre y fechas.
+- Movimiento entre backlog y sprints.
+- Destinos disponibles según el estado del sprint.
+- Eliminación con confirmación y devolución de tareas al backlog.
+- Advertencia de varios sprints activos.
+- Manejo de errores y reintentos.
+- Vista de solo lectura para proyectos archivados.
+
+## Épicas
+
+Archivo: `apps/web/src/pages/EpicsPage.test.tsx`.
+
+Se comprueban:
+
+- Carga, listado y estados vacíos.
+- Cálculo del avance, incluidos elementos archivados.
+- Creación y edición de épicas.
+- Apertura del formulario mediante `?nueva`.
+- Archivo con confirmación y cancelación.
+- Errores de la API y recuperación.
+- Vista de solo lectura para proyectos archivados.
+
+# Pruebas E2E
+
+Los recorridos de estas funcionalidades están definidos en:
+
+- `tests/e2e/sprints.spec.ts`.
+- `tests/e2e/epics.spec.ts`.
+
+Incluyen creación de sprints, asignación desde el backlog y eliminación; creación de épicas, asociación de tareas, filtrado del tablero, edición de estado, archivo y acceso desde el resumen del proyecto.
+
+Playwright utiliza Chromium y una sesión preparada por `auth.setup.ts`. En CI se configura un worker, hasta dos reintentos y captura de traza en el primer reintento.
+
+# Ejecución de pruebas
+
+Requisitos: Node.js 24, Docker, Docker Compose y dependencias instaladas.
+
+Desde la raíz del repositorio:
+
+```bash
+npm ci
+
+# Unitarias de la API
+npm run test:unit -w apps/api
+
+# Componentes y utilidades web
+npm run test -w apps/web
+
+# Base aislada e integración de API
+npm run db:test:up
+npm run test:integration
+```
+
+Para E2E, preparar `.env` a partir de `.env.example` si no existe y disponer de una instancia de pruebas con esquema y datos iniciales:
+
+```bash
+docker compose up -d --build
+
+# Sprints y épicas, junto con la preparación de sesión
+npm run test:e2e -- tests/e2e/sprints.spec.ts tests/e2e/epics.spec.ts
+```
+
+El comando general `npm run test:unit` ejecuta tanto las unitarias de API como los tests de componentes y utilidades web.
 
 # Consideraciones de implementación
 
-Se mantuvo la estructura de rutas existente en el proyecto utilizando `:id` como identificador del proyecto.
-
-Las nuevas rutas de asociación fueron agregadas al router de Work Items:
-
-```text
-PATCH /api/projects/:id/work-items/:itemId/sprint
-
-PATCH /api/projects/:id/work-items/:itemId/epic
-```
-
-Esto permite mantener compatibilidad con las rutas previamente implementadas.
-
-También se mantuvo la separación de responsabilidades:
-
-```text
-Route
-  |
-  v
-Controller
-  |
-  v
-Repository
-  |
-  v
-PostgreSQL
-```
-
-Los controllers se encargan de las validaciones y de generar las respuestas HTTP, mientras que los repositories contienen las operaciones de acceso a la base de datos.
-
----
+- Las rutas utilizan `:id` como identificador del proyecto.
+- Los controllers validan entradas y generan respuestas HTTP.
+- Los repositories contienen las consultas de acceso a PostgreSQL.
+- Las restricciones de solo lectura descritas corresponden a la interfaz; no implican un bloqueo equivalente en todos los endpoints.
+- La cobertura existente no equivale a cobertura exhaustiva de todos los estados, errores y asociaciones entre proyectos.
+- Esta revisión documentó el código y las pruebas presentes; no volvió a ejecutar las suites ni establece un nuevo total de pruebas aprobadas.
 
 # Resultado
 
-Con estos cambios, el backend incorpora soporte para dos nuevas funcionalidades principales:
+Sprints y Épicas cuentan con backend, interfaz web y pruebas en cuatro niveles.
 
-- Gestión de Sprints.
-- Gestión de Épicas.
+Se elimina la observación anterior que declaraba pendientes las pruebas de `GET` por ID, `PUT` y `DELETE`: estas operaciones ya están ejercitadas en integración. En Sprints aparecen dentro del caso que verifica el formato de las fechas; en Épicas existen casos específicos de consulta, edición y archivo.
 
-Las pruebas unitarias permiten validar la lógica de los controllers de manera aislada, mientras que las pruebas de integración comprueban el funcionamiento real de las nuevas funcionalidades junto con Express y PostgreSQL.
-
-Como mejora posterior, se considera ampliar las pruebas para cubrir explícitamente el CRUD completo de Sprints y Épicas, incluyendo `GET` por identificador, `PUT` y `DELETE`.
+Las mejoras posteriores pueden centrarse en ampliar casos límite, asociaciones entre proyectos y escenarios negativos, respaldando cada ejecución final con sus reportes.

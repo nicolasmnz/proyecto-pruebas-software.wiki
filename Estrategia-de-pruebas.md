@@ -1,4 +1,4 @@
-# Estrategia de pruebas de la entrega — PPDS-10
+
 
 ## Objetivo y alcance
 

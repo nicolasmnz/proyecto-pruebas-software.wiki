@@ -31,9 +31,7 @@ Esta matriz describe cobertura existente; no implica que cada regla esté repeti
 los niveles. Las reglas detalladas se comprueban en unitarias/componentes y los contratos
 y datos en integración; E2E verifica recorridos completos representativos.
 
-El CRUD por ID de épicas y sprints ya tiene pruebas. La nota de mejoras futuras de la wiki
-de Entrega 2 que lo declara pendiente debe considerarse histórica. Este documento y el
-README reflejan el estado actual; no se modifica la wiki remota desde esta rama.
+
 
 ## Ejecución y aislamiento
 
@@ -67,16 +65,6 @@ GitHub Actions ejecuta calidad, unitarias/componentes, build, integración y E2E
 un PR hacia develop/main o al hacer push a esas ramas. Jenkins ejecuta las mismas suites
 en su agente. No se invocan entre sí. Los E2E respetan `E2E_API_URL` y `E2E_BASE_URL`;
 sin variables conservan los puertos locales usados por Actions.
-
-## Mantener pruebas ligeras y precisas
-
-- Un solo navegador: Chromium. En CI, un worker E2E y PostgreSQL de integración en serie.
-- Reutilizar una sesión inicial; crear datos propios para escenarios que modifican estado.
-- Esperar condiciones observables, sin pausas fijas para estabilizar pruebas.
-- Ruleta con aleatoriedad controlada y movimiento reducido en E2E; temporizadores simulados en componentes.
-- Mantener pruebas de contraste parametrizadas: son cálculos baratos, no recorridos de navegador.
-- Agregar casos solo ante una regla implementada sin cobertura o una regresión concreta.
-- Investigar reintentos: un caso que pasa solo al reintentarse debe registrarse como inestable.
 
 
 ## Límites y mejoras posteriores

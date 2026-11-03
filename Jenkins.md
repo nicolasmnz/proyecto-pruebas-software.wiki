@@ -9,16 +9,16 @@ Se dispone de dos jobs:
 
 Requisitos del host: Docker con contenedores Linux y Docker Compose v2, Bash, OpenSSL y acceso de red a Docker Hub, npm, GitHub y al sitio de plugins de Jenkins. En Windows, ejecutar desde **WSL** con la integración de DockerDesktop habilitada. La verificación local también usa Git y Python 3.
 
+## Generar la contraseña de administrador
+
+En una instalación nueva, no es necesario tener una contraseña previamente. Desde la raíz del repositorio, ejecutar:
+
 ```bash
 bash scripts/jenkins.sh up
 # Equivalente: make jenkins-up
 ```
 
-La primera construcción descarga Jenkins, plugins y Chromium, por lo que puede
-tardar varios minutos. El comando genera una contraseña aleatoria en
-`.jenkins/secrets/admin_password`, una ruta ignorada por Git y Docker, sin
-imprimirla en los logs. Abrir <http://localhost:8080>, iniciar sesión como
-`admin` y consultar la contraseña **localmente**:
+El script genera automáticamente una contraseña aleatoria si `.jenkins/secrets/admin_password` no existe o está vacío. El archivo está ignorado por Git y Docker, y su contenido no se imprime en los logs.
 
 ```bash
 cat .jenkins/secrets/admin_password
@@ -27,6 +27,19 @@ cat .jenkins/secrets/admin_password
 El comando actualiza la copia local, valida el Jenkinsfile y lanza el build. **Build Now** en `mira-ci-local` reutiliza la última copia generada.
 
 Si una etapa falla, las siguientes se omiten. Al finalizar, se publican los reportes disponibles y se eliminan los contenedores y volúmenes creados para el build.
+
+Este procedimiento conserva una contraseña existente y crea el archivo con permisos restringidos.
+
+La primera construcción descarga Jenkins, plugins y Chromium, por lo que puede tardar varios minutos. Una vez iniciado, abrir <http://localhost:8080> e ingresar con:
+
+- **Usuario:** `admin`
+- **Contraseña:** consultar localmente el archivo generado:
+
+```bash
+cat .jenkins/secrets/admin_password
+```
+
+>**Si Jenkins ya estaba configurado y se perdió el archivo local**, generar otro archivo no cambia la contraseña del usuario existente. Es necesario recuperar la contraseña vigente o restablecerla en Jenkins y actualizar `.jenkins/secrets/admin_password` con ese mismo valor para que funcione la verificación local
 
 # Pruebas incluidas en Jenkins
 

@@ -4,8 +4,6 @@
 
 La implementación actual incluye gestión de **Sprints** y **Épicas** tanto en el backend como en la interfaz web, con pruebas unitarias, de componentes, de integración y E2E.
 
-Este documento corresponde al estado revisado de la rama `PPDS-10-definir-estrategia-de-pruebas`, commit `7284edd`.
-
 El backend mantiene la arquitectura:
 
 ```text

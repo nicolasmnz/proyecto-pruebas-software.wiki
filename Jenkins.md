@@ -43,8 +43,6 @@ Las pruebas de integración y E2E utilizan bases de datos separadas. Cada build 
 
 # Evidencia
 
-La ejecución local verificada corresponde al [build #4 de `mira-ci-local`](http://localhost:8080/job/mira-ci-local/4/), accesible desde el equipo donde se ejecuta Jenkins.
-
 | Indicador | Resultado |
 |---|---|
 | Estado final | **SUCCESS** |

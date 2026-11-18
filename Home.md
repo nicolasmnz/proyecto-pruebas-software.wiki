@@ -18,3 +18,6 @@
 - [Jenkins](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Jenkins)
 - [Estrategia de pruebas](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Estrategia-de-pruebas)
 
+# Entrega 3
+- [variables de url en E2E]()
+

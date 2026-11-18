@@ -20,6 +20,6 @@
 
 # Entrega 3
 - [variables de url en E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/variables-de-url-en-E2E)
-- [estrategia de datos de las pruebas E2E]()
+- [estrategia de datos de las pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/estrategia-de-datos-de-las-pruebas-E2E)
 - [cómo ejecutar las pruebas E2E en local]()
 

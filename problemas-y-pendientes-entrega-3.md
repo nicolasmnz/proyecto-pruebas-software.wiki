@@ -86,7 +86,41 @@ La integración de Claude no tenía permiso de escritura en el repositorio ni en
 
 ### 1.9. Datos y variables de las pruebas E2E
 
-*Sección a completar por Hans: problemas encontrados con las variables de URL y la estrategia de datos de los E2E, si los hubo.*
+### 1.9 Timeout en la prueba de navegación de vistas principales
+
+**Problema:**  
+Inicialmente se implementó una única prueba E2E que recorría de forma secuencial todas las vistas principales de la aplicación: Proyectos, detalle de proyecto, Tablero, Épicas, Sprints, Panel del proyecto, Mis tareas y Configuración.
+
+Al concentrar todo el recorrido en un solo test, la ejecución podía superar el tiempo máximo configurado por Playwright. Además, si una de las vistas demoraba en cargar o fallaba, se interrumpía el recorrido completo y era más difícil identificar qué página había producido el problema.
+
+**Solución:**  
+Se dividió el escenario en varias pruebas E2E independientes, utilizando un test para cada vista principal.
+
+Cada prueba realiza las siguientes validaciones:
+
+- Accede directamente a la vista correspondiente.
+- Espera que se muestre su encabezado principal.
+- Registra errores producidos durante la navegación.
+- Detecta errores JavaScript no controlados mediante `pageerror`.
+- Detecta respuestas HTTP con estado `5xx`.
+- Falla únicamente el caso correspondiente si una vista presenta problemas.
+
+De esta forma, una falla en una página no impide ejecutar las pruebas de las demás vistas.
+
+**Resultado:**  
+La división de la prueba permitió reducir los problemas de timeout y mejorar la identificación de errores en los reportes de Playwright.
+
+En lugar de obtener un único resultado para todo el recorrido, ahora el reporte identifica cada vista individualmente, por ejemplo:
+
+```text
+✓ carga la vista de Proyectos sin errores
+✓ carga el detalle de un proyecto sin errores
+✓ carga el Tablero sin errores
+✓ carga la vista de Épicas sin errores
+✓ carga la vista de Sprints sin errores
+✓ carga el Panel del proyecto sin errores
+✓ carga Mis tareas sin errores
+✓ carga Configuración sin errores
 
 ---
 

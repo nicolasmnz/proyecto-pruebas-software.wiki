@@ -69,7 +69,7 @@ La evidencia se conserva en:
 - `reports/jenkins-console.log`: salida de la ejecución.
 - **Artifacts** del build: resultados JSON de la API, reportes JUnit de web y E2E, informe HTML de Playwright y logs de contenedores.
 
-El total de 280 pruebas corresponde a esa ejecución; puede variar al incorporar nuevas pruebas.
+El total de 280 pruebas corresponde a esa ejecución, registrada como evidencia de la Entrega 2. Desde entonces se agregaron pruebas, así que no es el total actual: el total vigente, con la fecha y el commit de la ejecución de la que sale, está en la [tabla de pruebas del README](https://github.com/nicolasmnz/proyecto-pruebas-software#pruebas).
 
 # Observación: GitHub Actions
 

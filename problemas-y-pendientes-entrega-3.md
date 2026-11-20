@@ -121,7 +121,7 @@ En lugar de obtener un único resultado para todo el recorrido, ahora el reporte
 ✓ carga el Panel del proyecto sin errores
 ✓ carga Mis tareas sin errores
 ✓ carga Configuración sin errores
-
+```
 ---
 
 ## 2. Pendientes y mejoras futuras

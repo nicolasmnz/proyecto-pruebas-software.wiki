@@ -22,4 +22,5 @@
 - [variables de url en E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/variables-de-url-en-E2E)
 - [estrategia de datos de las pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/estrategia-de-datos-de-las-pruebas-E2E)
 - [cómo ejecutar las pruebas E2E en local](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/c%C3%B3mo-ejecutar-las-pruebas-E2E-en-local)
+- [set de pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/set-de-pruebas-E2E)
 

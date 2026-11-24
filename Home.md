@@ -19,8 +19,9 @@
 - [Estrategia de pruebas](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Estrategia-de-pruebas)
 
 # Entrega 3
-- [variables de url en E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/variables-de-url-en-E2E)
-- [estrategia de datos de las pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/estrategia-de-datos-de-las-pruebas-E2E)
-- [cómo ejecutar las pruebas E2E en local](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/c%C3%B3mo-ejecutar-las-pruebas-E2E-en-local)
-- [set de pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/set-de-pruebas-E2E)
-- [problemas y pendientes de la Entrega 3](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/problemas-y-pendientes-entrega-3)
+- [Variables de url en E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/variables-de-url-en-E2E)
+- [Estrategia de datos de las pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/estrategia-de-datos-de-las-pruebas-E2E)
+- [HOW TO: Ejecutar las pruebas E2E en local](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/c%C3%B3mo-ejecutar-las-pruebas-E2E-en-local)
+- [Set de pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/set-de-pruebas-E2E)
+- [Problemas y pendientes de la Entrega 3](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/problemas-y-pendientes-entrega-3)
+- [Integración continua en AWS con Jenkins](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Infraestructura-de-integraci%C3%B3n-continua-%E2%80%94-Jenkins-en-AWS)

@@ -82,7 +82,45 @@ La integración de Claude no tenía permiso de escritura en el repositorio ni en
 
 ### 1.8. Slack, webhook y Jenkins
 
-*Sección a completar por Nicolás al cerrar las épicas PPDS-45 (Slack) y PPDS-46 (webhook): qué falló y cómo se resolvió en la exposición de Jenkins, el webhook de GitHub y las notificaciones.*
+### Exposición de Jenkins
+
+**Problema:** Jenkins se ejecutaba localmente, dificultando la recepción de webhooks, el acceso externo y la disponibilidad independiente del equipo de un integrante.
+
+**Solución:** Se implementó Jenkins en una instancia AWS EC2 independiente del ambiente de producción de Mira, utilizando:
+
+- Elastic IP y DuckDNS para disponer de una dirección estable.
+- Caddy como proxy inverso con HTTPS.
+- Autenticación mediante una matriz de permisos y una cuenta de solo lectura para el profesor.
+- Un agente Docker dedicado para la ejecución de pruebas.
+- AWS EventBridge Scheduler para controlar los horarios de funcionamiento y el consumo de créditos.
+
+**Resultado:** Jenkins dispone de una infraestructura en la nube con acceso remoto autenticado y capacidad para recibir eventos externos mediante HTTPS.
+
+#### Integración de webhooks con GitHub — PPDS-46
+
+**Problema:** El pipeline inicial estaba asociado a una rama específica y requería ejecución manual. Posteriormente, el descubrimiento indiscriminado de ramas generó trabajos innecesarios en la cola de ejecución.
+
+**Solución:** Se configuró una GitHub App y un Multibranch Pipeline, incorporando:
+
+- Webhooks para eventos `push` y `pull_request`.
+- Descubrimiento limitado a `main`, `develop` y Pull Requests internos.
+- Publicación de resultados mediante GitHub Checks.
+- Escaneo periódico cada 15 minutos para recuperar cambios realizados durante períodos de indisponibilidad.
+
+**Resultado:** Se automatizó la ejecución de pipelines y la publicación de resultados en GitHub. La implementación se comprobó mediante 926 pruebas exitosas en `develop` y la ejecución automática del Pull Request #44.
+
+### Integración de notificaciones con Slack — PPDS-45
+
+**Problema:** Los integrantes debían consultar manualmente Jenkins para conocer los resultados de las ejecuciones.
+
+**Solución:** Se integró una aplicación personalizada de Slack mediante el plugin Slack Notification, considerando:
+
+- Un canal dedicado (`#jenkins`).
+- Almacenamiento seguro del token mediante Jenkins Credentials.
+- Notificaciones automáticas desde el Jenkinsfile.
+- Información del resultado, rama, PR, commit, duración y enlace a la ejecución.
+
+**Resultado:** Se incorporó un mecanismo centralizado de notificaciones para comunicar al equipo el estado de los pipelines, sin necesidad de consultar manualmente Jenkins.
 
 ### 1.9. Datos y variables de las pruebas E2E
 

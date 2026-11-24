@@ -1,5 +1,9 @@
-## Videos:
-- [Video Entrega 1](https://www.youtube.com/watch?v=ZF97tzQkB-w) (se recomienda ajustar resolución a la máxima disponible)
+## Videos
+- [Video Entrega 1](https://www.youtube.com/watch?v=ZF97tzQkB-w)
+- [Video Entrega 2](https://youtu.be/K3cVZb4wGzo)
+- [Video Entrega 3]()
+
+> Se recomienda ajustar resolución a la máxima disponible
 
 ---
 

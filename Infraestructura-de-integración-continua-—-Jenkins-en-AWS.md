@@ -6,6 +6,8 @@ Esta implementación aborda las limitaciones de la entrega anterior, en la cual 
 
 ## 2. Arquitectura de la solución
 
+## 2. Arquitectura de la solución
+
 La infraestructura se distribuye entre dos instancias AWS EC2 independientes:
 
 - **Instancia de producción:** aloja la aplicación Mira y recibe los despliegues realizados mediante GitHub Actions.
@@ -15,33 +17,67 @@ La infraestructura se distribuye entre dos instancias AWS EC2 independientes:
 flowchart TD
     GH[Repositorio GitHub]
 
-    GH --> GA[GitHub Actions]
-    GA --> PROD[EC2 - Producción Mira]
-
-    GH -->|Webhook HTTPS| CADDY[Caddy]
-    CADDY --> JC[Jenkins Controller]
-
-    subgraph AWS[EC2 - Integración continua]
-        CADDY
-        JC
-        JA[Jenkins Agent]
-        DIND[Docker-in-Docker]
-
-        JC <-->|WebSocket| JA
-        JA <--> DIND
-
-        DIND --> DB[PostgreSQL]
-        DIND --> API[API]
-        DIND --> WEB[Frontend]
+    subgraph USERS[Usuarios autorizados]
+        ADMIN[Administrador]
+        PROF[Profesor]
+        AYUD[Ayudante]
     end
 
+    GH --> GA[GitHub Actions]
+
+    subgraph PROD[EC2 - Producción]
+        MIRA[Aplicación Mira]
+    end
+
+    GA -->|Despliegue| MIRA
+
+    subgraph AWS[EC2 - Integración continua]
+        CADDY[Caddy - Proxy inverso HTTPS]
+        AUTH[Autenticación y matriz de permisos]
+        JC[Jenkins Controller]
+        PRIVATE[Proxy privado]
+
+        CADDY --> AUTH
+        AUTH --> JC
+        CADDY -->|Webhook| JC
+
+        subgraph DOCKER[Entorno Docker]
+            JA[Jenkins Agent]
+            DIND[Docker-in-Docker]
+
+            JA <-->|Docker API| DIND
+
+            subgraph TEST[Entorno temporal de pruebas]
+                DB[PostgreSQL]
+                API[API]
+                WEB[Frontend]
+            end
+
+            DIND --> DB
+            DIND --> API
+            DIND --> WEB
+        end
+
+        JA <-->|WebSocket| PRIVATE
+        PRIVATE <--> JC
+    end
+
+    GH -->|Webhook HTTPS| CADDY
     JC -->|GitHub Checks| GH
-    JC -->|Notificaciones| SLACK[Slack]
+    JC -->|Notificaciones| SLACK[Slack - Canal Jenkins]
+
+    ADMIN -->|HTTPS - Administración| CADDY
+    PROF -->|HTTPS - Solo lectura| CADDY
+    AYUD -->|HTTPS - Solo lectura| CADDY
+
     EB[EventBridge Scheduler] -->|Start / Stop| AWS
-    PROF[Profesor] -->|HTTPS| CADDY
 ```
 
 La separación de ambientes permite que las pruebas automatizadas no interfieran con la disponibilidad ni con los datos de producción.
+
+El acceso a Jenkins se realiza mediante cuentas individuales, diferenciando los permisos administrativos de los permisos de revisión académica asignados al profesor y al ayudante.
+
+> Las credenciales de acceso fueron proporcionadas de forma individual y confidencial a cada integrante
 
 ## 3. Implementación de Jenkins en AWS
 
@@ -217,14 +253,33 @@ Se implementaron medidas de seguridad orientadas a proteger el servidor, las cre
 |---|---|
 | HTTPS | Cifrar las comunicaciones externas. |
 | Matrix Authorization Strategy | Administrar permisos por usuario. |
-| Cuenta de solo lectura | Permitir la revisión académica sin modificar trabajos. |
+| Cuentas individuales | Diferenciar los accesos administrativos y académicos. |
 | Acceso anónimo deshabilitado | Restringir el acceso a usuarios autorizados. |
 | Content Security Policy | Reducir riesgos asociados a contenido web malicioso. |
 | Jenkins Credentials | Proteger tokens y claves de autenticación. |
 | Controlador sin ejecutores | Evitar ejecutar pruebas directamente sobre Jenkins. |
 | Security Group | Limitar la exposición de servicios. |
 
-Las credenciales de acceso para la revisión académica se proporcionan por separado y no se publican en esta Wiki.
+### 8.1. Perfiles de acceso
+
+Se configuraron cuentas independientes mediante Matrix Authorization Strategy, aplicando el principio de mínimo privilegio.
+
+| Permiso | Administrador | Profesor | Ayudante |
+|---|:---:|:---:|:---:|
+| Acceder a Jenkins | Sí | Sí | Sí |
+| Consultar pipelines | Sí | Sí | Sí |
+| Consultar resultados de pruebas | Sí | Sí | Sí |
+| Consultar registros y artefactos | Sí | Sí | Sí |
+| Iniciar o cancelar builds | Sí | No | No |
+| Modificar pipelines | Sí | No | No |
+| Administrar credenciales | Sí | No | No |
+| Configurar Jenkins | Sí | No | No |
+
+Las cuentas del profesor y del ayudante poseen permisos de solo lectura, permitiendo realizar la revisión académica sin modificar el estado ni la configuración de la infraestructura.
+
+El uso de cuentas independientes permite administrar y revocar los accesos individualmente.
+
+> Las credenciales se proporcionan de forma privada y no se publican en esta Wiki.
 
 ## 9. Disponibilidad y control de costos
 
@@ -232,16 +287,20 @@ Debido a la utilización de créditos de AWS, se configuró EventBridge Schedule
 
 | Parámetro | Configuración |
 |---|---|
-| Encendido diario | 16:00 |
-| Apagado diario | 02:00 |
+| Encendido diario | 18:30 |
+| Apagado diario | 03:30 del día siguiente |
 | Zona horaria | `America/Santiago` |
-| Horas diarias de funcionamiento | 10 horas |
-| Último encendido | 15 de diciembre de 2026 |
-| Último apagado | 16 de diciembre de 2026 |
+| Horas diarias de funcionamiento | 9 horas |
+| Horas diarias de detención | 15 horas |
+| Último encendido | 18 de diciembre de 2026 |
+| Último apagado | 19 de diciembre de 2026 |
+| URL de acceso | https://mira-jenkins.duckdns.org/ |
 
-Esta programación reduce aproximadamente un 58,3 % las horas de cómputo respecto de una instancia encendida permanentemente.
+Esta programación reduce un 62,5 % las horas de cómputo respecto de una instancia encendida permanentemente, permitiendo optimizar el consumo de los créditos disponibles en AWS.
 
 El almacenamiento EBS conserva las configuraciones, credenciales e historial de Jenkins durante los períodos de detención. Los servicios Jenkins, Docker y Caddy están configurados para iniciarse automáticamente junto con el sistema operativo.
+
+El profesor y el ayudante pueden acceder a Jenkins durante el horario establecido. En caso de requerir acceso fuera de este período, se puede coordinar el encendido extraordinario de la instancia.
 
 ### 9.1. Recuperación de eventos
 
@@ -255,20 +314,11 @@ GitHub Actions permanece disponible independientemente del estado de la instanci
 
 ## 10. Coexistencia de Jenkins y GitHub Actions
 
-Se decidió mantener ambas herramientas debido a que cumplen responsabilidades complementarias.
+Jenkins y GitHub Actions cumplen responsabilidades complementarias dentro del proyecto Mira. Ambas herramientas realizan validaciones automatizadas, pero GitHub Actions conserva la responsabilidad exclusiva del despliegue en producción.
 
-| Responsabilidad | Jenkins | GitHub Actions |
-|---|---|---|
-| Integración continua | Sí | Sí |
-| Validación de Pull Requests | Sí | Sí |
-| Pruebas automatizadas | Sí | Sí |
-| Publicación de resultados en GitHub | Sí | Sí |
-| Administración de agentes propios | Sí | No aplica en la configuración actual |
-| Notificaciones dedicadas a Slack | Sí | Fuera del alcance de esta integración |
-| Despliegue de producción | No | Sí |
-| Disponibilidad independiente de EC2 Jenkins | No | Sí |
+Esta separación permite mantener operativo el proceso de CI/CD incluso durante los períodos de indisponibilidad de Jenkins, evitando dependencias innecesarias entre ambos ambientes.
 
-Esta decisión permite conservar el mecanismo de despliegue existente, incorporar experiencia en la administración de servidores de integración continua y mantener las validaciones disponibles cuando Jenkins se encuentra apagado.
+Para más información, consultar [Despliegue continuo con GitHub Actions]().
 
 ## 11. Evidencias y validación final
 

@@ -4,18 +4,21 @@ Se implementó una infraestructura de integración continua para Mira mediante J
 
 Esta implementación aborda las limitaciones de la entrega anterior, en la cual Jenkins se ejecutaba localmente, dependía de ejecuciones manuales y no comunicaba sus resultados directamente a GitHub.
 
-## 2. Arquitectura de la solución
 
 ## 2. Arquitectura de la solución
+La arquitectura de integración continua se compone de Jenkins y GitHub Actions CI, responsables de validar automáticamente los cambios introducidos en el repositorio.
 
-La infraestructura se distribuye entre dos instancias AWS EC2 independientes:
-
-- **Instancia de producción:** aloja la aplicación Mira y recibe los despliegues realizados mediante GitHub Actions.
-- **Instancia de integración continua:** aloja Jenkins y los componentes necesarios para ejecutar las pruebas automatizadas.
+Jenkins utiliza una instancia AWS EC2 dedicada, un controlador y un agente Docker encargado de ejecutar las pruebas en ambientes temporales. Los resultados se publican en GitHub y se notifican al equipo mediante Slack.
 
 ```mermaid
 flowchart TD
+    DEV[Equipo de desarrollo]
     GH[Repositorio GitHub]
+
+    DEV -->|Push y Pull Requests| GH
+
+    GH -->|Eventos configurados| GACI[GitHub Actions CI]
+    GACI -->|Resultados CI| GH
 
     subgraph USERS[Usuarios autorizados]
         ADMIN[Administrador]
@@ -23,23 +26,16 @@ flowchart TD
         AYUD[Ayudante]
     end
 
-    GH --> GA[GitHub Actions]
-
-    subgraph PROD[EC2 - Producción]
-        MIRA[Aplicación Mira]
-    end
-
-    GA -->|Despliegue| MIRA
-
     subgraph AWS[EC2 - Integración continua]
         CADDY[Caddy - Proxy inverso HTTPS]
-        AUTH[Autenticación y matriz de permisos]
         JC[Jenkins Controller]
+        AUTH[Autenticación y matriz de permisos]
+        MB[Multibranch Pipeline - Mira-CI]
         PRIVATE[Proxy privado]
 
-        CADDY --> AUTH
-        AUTH --> JC
-        CADDY -->|Webhook| JC
+        CADDY --> JC
+        JC --- AUTH
+        JC --> MB
 
         subgraph DOCKER[Entorno Docker]
             JA[Jenkins Agent]
@@ -48,7 +44,7 @@ flowchart TD
             JA <-->|Docker API| DIND
 
             subgraph TEST[Entorno temporal de pruebas]
-                DB[PostgreSQL]
+                DB[(PostgreSQL)]
                 API[API]
                 WEB[Frontend]
             end
@@ -60,10 +56,14 @@ flowchart TD
 
         JA <-->|WebSocket| PRIVATE
         PRIVATE <--> JC
+        MB -->|Asignación de ejecución| JA
+
+        JC --> REPORTS[Reportes y artefactos]
     end
 
     GH -->|Webhook HTTPS| CADDY
     JC -->|GitHub Checks| GH
+    GH -->|Checkout de la revisión| JA
     JC -->|Notificaciones| SLACK[Slack - Canal Jenkins]
 
     ADMIN -->|HTTPS - Administración| CADDY
@@ -73,11 +73,7 @@ flowchart TD
     EB[EventBridge Scheduler] -->|Start / Stop| AWS
 ```
 
-La separación de ambientes permite que las pruebas automatizadas no interfieran con la disponibilidad ni con los datos de producción.
-
-El acceso a Jenkins se realiza mediante cuentas individuales, diferenciando los permisos administrativos de los permisos de revisión académica asignados al profesor y al ayudante.
-
-> Las credenciales de acceso fueron proporcionadas de forma individual y confidencial a cada integrante
+Esta arquitectura permite ejecutar pruebas automatizadas sin intervenir en el ambiente de producción, manteniendo separados los recursos, datos y credenciales de ambos ambientes.
 
 ## 3. Implementación de Jenkins en AWS
 
@@ -243,7 +239,7 @@ Las notificaciones se generan desde el bloque `post` del Jenkinsfile e incluyen:
 - Duración de la ejecución.
 - Enlace al resultado en Jenkins.
 
-Una falla en la comunicación con Slack no debe modificar innecesariamente el resultado de las pruebas.
+<img width="1831" height="821" alt="image" src="https://github.com/user-attachments/assets/772e5aa2-ccfa-4557-ae98-d6e970f954b9" />
 
 ## 8. Seguridad y acceso
 
@@ -318,24 +314,4 @@ Jenkins y GitHub Actions cumplen responsabilidades complementarias dentro del pr
 
 Esta separación permite mantener operativo el proceso de CI/CD incluso durante los períodos de indisponibilidad de Jenkins, evitando dependencias innecesarias entre ambos ambientes.
 
-Para más información, consultar [Despliegue continuo con GitHub Actions]().
-
-## 11. Evidencias y validación final
-
-Las evidencias de implementación consideran:
-
-- Infraestructura Jenkins desplegada en AWS.
-- Configuración del controlador y agente dedicado.
-- Ejecución exitosa de 926 pruebas sobre `develop`.
-- Ejecución automática del Pull Request #44.
-- Publicación de resultados de Jenkins en GitHub.
-- Configuración de la integración con Slack.
-- Configuración de EventBridge Scheduler.
-
-Como validación operacional final, se considera comprobar el acceso de solo lectura, la recepción de notificaciones reales en Slack y la recuperación automática de los servicios después de un ciclo de apagado y encendido.
-
-## 12. Conclusión
-
-La implementación permitió evolucionar desde un entorno de integración continua local y manual hacia una infraestructura dedicada en AWS, con ejecución automatizada de pruebas, integración con GitHub, notificaciones mediante Slack y mecanismos de control de disponibilidad y costos.
-
-La solución mantiene separados los ambientes de integración continua y producción, conserva la infraestructura como código y permite revisar los resultados de forma remota.
+Para más información, consultar [Despliegue continuo con GitHub Actions](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Despliegue-continuo-con-GitHub-Actions).

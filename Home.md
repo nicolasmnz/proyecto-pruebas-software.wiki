@@ -25,5 +25,5 @@
 - [Set de pruebas E2E](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/set-de-pruebas-E2E)
 - [Integración continua en AWS con Jenkins](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Infraestructura-de-integraci%C3%B3n-continua-%E2%80%94-Jenkins-en-AWS)
 - [Despliegue continuo en AWS con GitHub Actrions](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Despliegue-continuo-con-GitHub-Actions)
--[Arquitectura general CI-CD](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Arquitectura-general-CI-CD)
+- [Arquitectura general CI-CD](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Arquitectura-general-CI-CD)
 - [Problemas y pendientes de la Entrega 3](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/problemas-y-pendientes-entrega-3)

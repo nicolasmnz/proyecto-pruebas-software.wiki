@@ -128,7 +128,28 @@ Se restringió el despliegue a esta rama para evitar que cambios en desarrollo l
 
 La actualización se realiza sobre la infraestructura existente, evitando reinstalar las dependencias del servidor o recrear manualmente el ambiente de producción.
 
-## 5. Seguridad y gestión de credenciales
+## 5. Integración con Slack 
+
+### 5.1. Integración con GitHub Actions
+
+Se utilizó la aplicación oficial de GitHub para Slack, configurando una suscripción a los workflows asociados a eventos `push` y `pull_request`.
+
+Las notificaciones se publican en el canal `#github-actions`, permitiendo realizar el seguimiento de las validaciones automatizadas y los despliegues de producción.
+
+<img width="1847" height="840" alt="image" src="https://github.com/user-attachments/assets/580bde51-04fb-44d9-b593-5aa4d2a4864e" />
+
+
+### 5.2. Integración con el repositorio GitHub
+
+Se configuró el canal `#github` mediante suscripciones a los siguientes eventos:
+
+- Commits publicados en cualquier rama.
+- Creación y eliminación de ramas.
+- Actividad de Pull Requests.
+
+<img width="1831" height="821" alt="image" src="https://github.com/user-attachments/assets/7c379aa1-8de9-46a0-9b28-67b71f52eb1a" />
+
+## 6. Seguridad y gestión de credenciales
 
 La conexión SSH se realiza mediante la acción `appleboy/ssh-action`, utilizando credenciales almacenadas en GitHub Actions Secrets.
 
@@ -142,7 +163,7 @@ Las credenciales no se almacenan directamente en el repositorio ni en el workflo
 
 Asimismo, Jenkins no utiliza estas credenciales, manteniendo separados los accesos a los ambientes de integración continua y producción.
 
-## 6. Decisiones técnicas
+## 7. Decisiones técnicas
 
 | Decisión | Justificación |
 |---|---|
@@ -155,7 +176,9 @@ Asimismo, Jenkins no utiliza estas credenciales, manteniendo separados los acces
 | Limpieza de imágenes y caché | Controlar el crecimiento del almacenamiento utilizado por Docker. |
 | Separación de instancias | Evitar que las pruebas de Jenkins interfieran con producción. |
 
-## 7. Limitaciones y mejoras futuras
+> Para más información sobre la infraestructura de pruebas, consultar [Infraestructura de integración continua — Jenkins en AWS](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Infraestructura-de-integraci%C3%B3n-continua-%E2%80%94-Jenkins-en-AWS/).
+
+## 8. Limitaciones y mejoras futuras
 
 La implementación actual permite automatizar el despliegue, aunque existen oportunidades de mejora:
 
@@ -166,7 +189,3 @@ La implementación actual permite automatizar el despliegue, aunque existen opor
 - Incorporar notificaciones específicas sobre el resultado del despliegue.
 
 Estas mejoras permitirían aumentar la confiabilidad y trazabilidad del proceso.
-
-
-
-> Para más información sobre la infraestructura de pruebas, consultar [Infraestructura de integración continua — Jenkins en AWS](https://github.com/nicolasmnz/proyecto-pruebas-software/wiki/Infraestructura-de-integraci%C3%B3n-continua-%E2%80%94-Jenkins-en-AWS/).

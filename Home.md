@@ -1,9 +1,9 @@
-# Entrega 1
-
 ## Videos:
-- [Video Entrega](https://www.youtube.com/watch?v=ZF97tzQkB-w) (se recomienda ajustar resolución a la máxima disponible)
+- [Video Entrega 1](https://www.youtube.com/watch?v=ZF97tzQkB-w) (se recomienda ajustar resolución a la máxima disponible)
 
-## Índice
+---
+
+# Entrega 1
 
 - [[Objetivo de la entrega]]
 - [[Alcance implementado (CRUD)]]

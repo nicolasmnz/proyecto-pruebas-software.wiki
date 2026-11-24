@@ -222,7 +222,7 @@ Posteriormente, se comprobó la ejecución automática del Pull Request #44.
 
 Estas ejecuciones permitieron verificar el funcionamiento del agente, Docker-in-Docker, los webhooks y la publicación de resultados en GitHub.
 
-## 7. Integración con Slack — PPDS-45
+## 7. Integración con Slack
 
 Se incorporó Slack como mecanismo de comunicación de los resultados de integración continua.
 

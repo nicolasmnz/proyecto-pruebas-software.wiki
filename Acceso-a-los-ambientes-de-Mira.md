@@ -2,19 +2,39 @@ El proyecto Mira dispone de dos ambientes independientes alojados en Amazon EC2 
 
 ## 1. Ambiente de producción
 
-Permite acceder a la aplicación web y revisar las funcionalidades implementadas durante las distintas entregas del proyecto.
+El ambiente de producción permite acceder a la aplicación web Mira y
+evaluar las funcionalidades implementadas durante las distintas entregas
+del proyecto.
 
 | Parámetro | Información |
 |---|---|
 | URL | [mira-usm.duckdns.org](https://mira-usm.duckdns.org/) |
-| Disponibilidad | Continua* |
+| Disponibilidad | Continua, sujeta a disponibilidad de recursos |
 | Infraestructura | Amazon EC2 |
 | Propósito | Uso y evaluación de la aplicación |
 | Actualizaciones | Automáticas mediante GitHub Actions |
 
-Para acceder a las funcionalidades de Mira se requiere iniciar sesión con una cuenta de usuario de la aplicación.
+La instancia no cuenta con un horario fijo de funcionamiento. Sin embargo,
+podrá detenerse temporalmente durante períodos de inactividad o para
+optimizar el consumo de los créditos disponibles en AWS.
 
-* Puede apagarse en algunos minutos la maquina por inactividad o para ahorrar tokens
+En caso de que la plataforma no se encuentre disponible, se puede
+solicitar su reactivación a los integrantes del equipo.
+
+### 1.1. Usuarios de prueba
+
+Para facilitar la evaluación de las funcionalidades de Mira, se dispone
+de un conjunto de cuentas de prueba incorporadas mediante el `seed` de
+la base de datos.
+
+| Correo | Estado |
+|---|---|
+| `ana@pruebas.cl` | Activo |
+| `carlos@pruebas.cl` | Activo |
+| `maria@pruebas.cl` | Activo |
+| `diego@pruebas.cl` | Activo |
+| `sofia@pruebas.cl` | Desactivado |
+
 ## 2. Ambiente de integración continua
 
 Permite consultar las ejecuciones automatizadas de Jenkins, los resultados de las pruebas y los artefactos generados.

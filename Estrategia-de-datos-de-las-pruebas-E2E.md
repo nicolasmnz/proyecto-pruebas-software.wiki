@@ -1,4 +1,4 @@
-# Estrategia de datos para pruebas E2E
+
 
 ## Objetivo
 
